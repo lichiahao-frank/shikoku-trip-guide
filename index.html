@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>日本四國旅遊互動指南</title>
+  <meta name="description" content="日本四國跟團旅遊互動指南，含每日行程、動態地圖、必吃必買與姐妹同行攻略。">
+  <style>
+    :root {
+      --bg: #f4efe6;
+      --surface: rgba(255, 251, 245, 0.9);
+      --surface-strong: #fffdfa;
+      --ink: #1f2430;
+      --muted: #5d6676;
+      --line: rgba(31, 36, 48, 0.1);
+      --brand: #125d79;
+      --brand-deep: #15314f;
+      --accent: #d6892e;
+      --ok: #2b7a5e;
+      --warn: #8e5b16;
+      --shadow: 0 18px 44px rgba(31, 36, 48, 0.08);
+      --radius-xl: 32px;
+      --radius-lg: 24px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+      --max: 1240px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(18, 93, 121, 0.12), transparent 22%),
+        radial-gradient(circle at 85% 0%, rgba(214, 137, 46, 0.18), transparent 25%),
+        linear-gradient(180deg, #fcf8f1 0%, #efe9df 100%);
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.6;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img,
+    svg {
+      display: block;
+      max-width: 100%;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .shell {
+      width: min(calc(100% - 24px), var(--max));
+      margin: 0 auto;
+      padding: 18px 0 56px;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-xl);
+      background:
+        linear-gradient(135deg, rgba(18, 93, 121, 0.96), rgba(21, 49, 79, 0.94)),
+        linear-gradient(90deg, rgba(214, 137, 46, 0.2), transparent);
+      color: #f9fbff;
+      padding: 26px 20px 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -36px;
+      bottom: -74px;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.18), transparent 68%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      font-size: 13px;
+      letter-spacing: 0.03em;
+    }
+
+    .hero h1,
+    .panel-title,
+    .day-route,
+    .map-head h3 {
+      margin: 0;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .hero h1 {
+      margin-top: 16px;
+      font-size: clamp(32px, 6vw, 58px);
+      font-weight: 800;
+    }
+
+    .hero p {
+      margin: 14px 0 0;
+      max-width: 880px;
+      color: rgba(249, 251, 255, 0.9);
+      font-size: clamp(15px, 2.7vw, 18px);
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .stat {
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(10px);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.72);
+      font-weight: 600;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 6px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 10px;
+      z-index: 20;
+      margin: 16px 0;
+      padding: 12px;
+      border-radius: 22px;
+      border: 1px solid var(--line);
+      background: rgba(255, 253, 249, 0.88);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 28px rgba(31, 36, 48, 0.08);
+    }
+
+    .toolbar-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .nav-row,
+    .filter-row,
+    .map-day-list {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-row::-webkit-scrollbar,
+    .filter-row::-webkit-scrollbar,
+    .map-day-list::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pill,
+    .filter-btn,
+    .map-day-btn {
+      flex: 0 0 auto;
+      border-radius: 999px;
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+      transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .pill:hover,
+    .filter-btn:hover,
+    .map-day-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .filter-btn.is-active,
+    .map-day-btn.is-active {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+    }
+
+    .stack {
+      display: grid;
+      gap: 16px;
+    }
+
+    .panel {
+      overflow: hidden;
+      border-radius: 28px;
+      border: 1px solid rgba(31, 36, 48, 0.08);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .panel-head {
+      padding: 22px 20px 10px;
+    }
+
+    .panel-title {
+      font-size: clamp(24px, 4vw, 34px);
+      font-weight: 800;
+    }
+
+    .panel-sub {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .panel-body {
+      padding: 0 20px 22px;
+    }
+
+    .overview-grid,
+    .content-grid,
+    .brief-grid,
+    .map-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .card {
+      padding: 18px;
+      border-radius: 22px;
+      background: var(--surface-strong);
+      border: 1px solid rgba(31, 36, 48, 0.08);
+    }
+
+    .card h3,
+    .card h4 {
+      margin: 0 0 10px;
+      line-height: 1.25;
+    }
+
+    .card h3 {
+      font-size: 18px;
+    }
+
+    .card h4 {
+      font-size: 16px;
+    }
+
+    .card p,
+    .card li,
+    .map-note,
+    .small {
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .card ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .chip-list,
+    .tags,
+    .mini-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip,
+    .tag,
+    .mini-tag {
+      padding: 8px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .chip {
+      background: rgba(31, 36, 48, 0.05);
+      color: var(--muted);
+    }
+
+    .tag {
+      background: rgba(214, 137, 46, 0.12);
+      color: var(--warn);
+    }
+
+    .mini-tag {
+      background: rgba(43, 122, 94, 0.1);
+      color: var(--ok);
+    }
+
+    .map-panel {
+      padding: 0 20px 22px;
+    }
+
+    .map-wrap {
+      position: relative;
+      overflow: hidden;
+      border-radius: 26px;
+      border: 1px solid rgba(31, 36, 48, 0.08);
+      background:
+        radial-gradient(circle at 75% 20%, rgba(214, 137, 46, 0.1), transparent 18%),
+        linear-gradient(180deg, #fdfbf6 0%, #f3eee4 100%);
+      padding: 18px;
+    }
+
+    .map-head {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .map-visual {
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(18, 93, 121, 0.04), rgba(18, 93, 121, 0.1));
+      padding: 12px;
+    }
+
+    .map-svg {
+      width: 100%;
+      height: auto;
+    }
+
+    .sea {
+      fill: #dbeaf0;
+    }
+
+    .land {
+      fill: #f4ead6;
+      stroke: rgba(31, 36, 48, 0.1);
+      stroke-width: 2;
+    }
+
+    .route-line {
+      fill: none;
+      stroke-width: 7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0;
+      transition: opacity 0.24s ease;
+    }
+
+    .route-line.is-active {
+      opacity: 1;
+    }
+
+    .route-day1 { stroke: #c4603c; }
+    .route-day2 { stroke: #8c5fd2; }
+    .route-day3 { stroke: #2b7a5e; }
+    .route-day4 { stroke: #1770a2; }
+    .route-day5 { stroke: #8b8f9a; }
+
+    .marker circle {
+      fill: #fff;
+      stroke: var(--brand);
+      stroke-width: 4;
+      transition: transform 0.2s ease, fill 0.2s ease, stroke 0.2s ease;
+      transform-origin: center;
+    }
+
+    .marker text {
+      font-size: 18px;
+      font-weight: 800;
+      fill: var(--brand-deep);
+    }
+
+    .marker.is-active circle {
+      fill: var(--accent);
+      stroke: #fff;
+      transform: scale(1.12);
+    }
+
+    .marker.is-active text {
+      fill: #fff;
+    }
+
+    .map-focus {
+      display: grid;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .focus-card {
+      border-radius: 22px;
+      border: 1px solid rgba(31, 36, 48, 0.08);
+      background: rgba(255, 255, 255, 0.86);
+      padding: 16px;
+    }
+
+    .focus-row {
+      display: grid;
+      gap: 10px;
+    }
+
+    .focus-title {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .focus-title strong {
+      font-size: 20px;
+    }
+
+    .focus-summary {
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .day-card {
+      padding: 22px 20px 20px;
+      border-top: 1px solid rgba(31, 36, 48, 0.06);
+    }
+
+    .day-card:first-child {
+      border-top: 0;
+    }
+
+    .day-card.is-hidden {
+      display: none;
+    }
+
+    .day-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(18, 93, 121, 0.08);
+      color: var(--brand);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .day-route {
+      margin-top: 14px;
+      font-size: clamp(21px, 4vw, 30px);
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .day-section {
+      margin-top: 18px;
+    }
+
+    .steps {
+      display: grid;
+      gap: 10px;
+    }
+
+    .step {
+      position: relative;
+      padding: 14px 14px 14px 46px;
+      border-radius: 16px;
+      background: rgba(31, 36, 48, 0.03);
+      border: 1px solid rgba(31, 36, 48, 0.06);
+    }
+
+    .step::before {
+      content: attr(data-step);
+      position: absolute;
+      left: 14px;
+      top: 13px;
+      width: 22px;
+      height: 22px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--brand);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .meal-grid,
+    .quick-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .meal,
+    .quick-card {
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(31, 36, 48, 0.08);
+      background: rgba(255, 255, 255, 0.8);
+    }
+
+    .meal strong,
+    .quick-card strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .highlight-box {
+      padding: 16px;
+      border-radius: 18px;
+      border: 1px solid rgba(214, 137, 46, 0.2);
+      background: rgba(214, 137, 46, 0.08);
+    }
+
+    .footer {
+      margin-top: 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (min-width: 720px) {
+      .hero-stats,
+      .overview-grid,
+      .meal-grid,
+      .quick-grid,
+      .brief-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .map-grid,
+      .content-grid {
+        grid-template-columns: 1.15fr 0.85fr;
+      }
+    }
+
+    @media (min-width: 1080px) {
+      .overview-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <div class="eyebrow">2026 日本四國跟團旅遊互動指南</div>
+      <h1>日本四國旅遊作戰版</h1>
+      <p>以你提供的行程說明書為本，補上動態式地圖、自理餐飲決策、購物優先順序，以及你和你姊一起跟團時最實用的分工提醒。整站為純靜態頁面，可直接部署到 Vercel。</p>
+      <div class="hero-stats">
+        <div class="stat">
+          <strong>旅行期間</strong>
+          <span>2026/04/26 至 2026/04/30</span>
+        </div>
+        <div class="stat">
+          <strong>進出機場</strong>
+          <span>愛媛松山進出</span>
+        </div>
+        <div class="stat">
+          <strong>核心任務</strong>
+          <span>玩景點、吃重點、買得精準</span>
+        </div>
+        <div class="stat">
+          <strong>部署模式</strong>
+          <span>Static HTML for Vercel</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="toolbar">
+      <div class="toolbar-grid">
+        <nav class="nav-row" aria-label="快速跳轉">
+          <a class="pill" href="#map">動態地圖</a>
+          <a class="pill" href="#day1">Day 1</a>
+          <a class="pill" href="#day2">Day 2</a>
+          <a class="pill" href="#day3">Day 3</a>
+          <a class="pill" href="#day4">Day 4</a>
+          <a class="pill" href="#day5">Day 5</a>
+          <a class="pill" href="#sisters">姐妹攻略</a>
+          <a class="pill" href="#vercel">Vercel 發佈</a>
+        </nav>
+        <div class="filter-row" aria-label="行程篩選">
+          <button class="filter-btn is-active" data-filter="all" type="button">全部</button>
+          <button class="filter-btn" data-filter="scenery" type="button">看風景</button>
+          <button class="filter-btn" data-filter="food" type="button">吃重點</button>
+          <button class="filter-btn" data-filter="shopping" type="button">買重點</button>
+          <button class="filter-btn" data-filter="onsen" type="button">溫泉段落</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="stack">
+      <article class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">總策略</h2>
+          <p class="panel-sub">這一團的最佳化方向很明確：景點不追求全看，改成每站抓到最高回報項目。購物不平均分散，改成在高知 AEON 與道後溫泉街集中處理。</p>
+        </div>
+        <div class="panel-body">
+          <div class="overview-grid">
+            <section class="card">
+              <h3>1. 購物節奏</h3>
+              <ul>
+                <li>Day 1 倉敷只買輕量與特色型伴手禮，不做大採購。</li>
+                <li>Day 4 高知 AEON 是補貨主戰場，藥妝、零食、日用品一次完成。</li>
+                <li>道後溫泉街則負責收在地感與紀念價值，不用拿來買通用型商品。</li>
+              </ul>
+            </section>
+            <section class="card">
+              <h3>2. 自理餐策略</h3>
+              <ul>
+                <li>岡山站周邊晚餐以快速、穩定、好判斷為原則，首選烏龍麵、丼飯、壽司連鎖或百貨地下街熟食。</li>
+                <li>高知 AEON 午餐建議直接在美食街處理，避免把自由時間拆碎。</li>
+                <li>若你和你姊口味不同，採「一人排隊、一人先找座位與比價」效率最高。</li>
+              </ul>
+            </section>
+            <section class="card">
+              <h3>3. 拍照優先點</h3>
+              <ul>
+                <li>瀨戶內海景、栗林公園借景、大步危峽谷、桂濱海岸、道後溫泉街夜景。</li>
+                <li>姐妹合照最穩的背景是倉敷運河、栗林公園橋面、桂濱海岸與道後本館外觀。</li>
+              </ul>
+            </section>
+            <section class="card">
+              <h3>4. 行李與體力控管</h3>
+              <ul>
+                <li>香川與道後有步行段落，鞋子與襪子要以可久走為前提。</li>
+                <li>每天晚上回飯店先做 10 分鐘整理，避免返程日壓力集中。</li>
+                <li>藥妝與食品分袋，液體與易碎品先分類，回台前會省很多時間。</li>
+              </ul>
+            </section>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel" id="map">
+        <div class="panel-head">
+          <h2 class="panel-title">動態式地圖</h2>
+          <p class="panel-sub">點選下方 Day 按鈕，地圖會切換當日移動路線與停靠焦點。此地圖為內建互動版，不依賴外部地圖服務，部署到 Vercel 後可直接使用。</p>
+        </div>
+        <div class="map-panel">
+          <div class="map-wrap">
+            <div class="map-grid">
+              <section>
+                <div class="map-head">
+                  <div class="map-day-list" aria-label="地圖日別切換">
+                    <button class="map-day-btn is-active" data-day="day1" type="button">Day 1</button>
+                    <button class="map-day-btn" data-day="day2" type="button">Day 2</button>
+                    <button class="map-day-btn" data-day="day3" type="button">Day 3</button>
+                    <button class="map-day-btn" data-day="day4" type="button">Day 4</button>
+                    <button class="map-day-btn" data-day="day5" type="button">Day 5</button>
+                  </div>
+                  <p class="map-note">地圖以四國與岡山移動路線為主，用於旅程理解與現場判斷，不作導航用途。</p>
+                </div>
+                <div class="map-visual">
+                  <svg class="map-svg" viewBox="0 0 900 560" role="img" aria-label="四國旅遊動態地圖">
+                    <rect class="sea" x="0" y="0" width="900" height="560" rx="24"></rect>
+                    <path class="land" d="M108,154 C172,118 267,108 358,120 C395,126 421,148 445,166 C474,188 523,198 588,194 C665,189 730,209 781,245 C815,270 827,309 803,339 C776,373 714,393 649,404 C584,415 496,426 415,432 C326,440 241,432 188,406 C135,380 93,341 83,292 C74,248 77,192 108,154 Z"></path>
+                    <path class="land" d="M365,55 C423,40 502,46 553,63 C583,73 585,98 549,105 C489,117 400,118 351,105 C327,99 322,66 365,55 Z"></path>
+
+                    <polyline class="route-line route-day1 is-active" data-route="day1" points="640,340 598,327 506,296 392,272 294,248 202,220"></polyline>
+                    <polyline class="route-line route-day2" data-route="day2" points="202,220 308,224 392,240 446,257 476,283 480,320"></polyline>
+                    <polyline class="route-line route-day3" data-route="day3" points="480,320 455,286 454,240 540,262 666,320"></polyline>
+                    <polyline class="route-line route-day4" data-route="day4" points="666,320 620,390 632,344 650,286 640,340"></polyline>
+                    <polyline class="route-line route-day5" data-route="day5" points="640,340 650,286"></polyline>
+
+                    <g class="marker" data-marker="okayama">
+                      <circle cx="202" cy="220" r="18"></circle>
+                      <text x="202" y="226" text-anchor="middle">岡</text>
+                    </g>
+                    <g class="marker" data-marker="kurashiki">
+                      <circle cx="294" cy="248" r="18"></circle>
+                      <text x="294" y="254" text-anchor="middle">倉</text>
+                    </g>
+                    <g class="marker" data-marker="kotohira">
+                      <circle cx="480" cy="320" r="18"></circle>
+                      <text x="480" y="326" text-anchor="middle">琴</text>
+                    </g>
+                    <g class="marker" data-marker="ritsurin">
+                      <circle cx="446" cy="257" r="18"></circle>
+                      <text x="446" y="263" text-anchor="middle">栗</text>
+                    </g>
+                    <g class="marker" data-marker="manno">
+                      <circle cx="454" cy="240" r="18"></circle>
+                      <text x="454" y="246" text-anchor="middle">滿</text>
+                    </g>
+                    <g class="marker" data-marker="oboke">
+                      <circle cx="540" cy="262" r="18"></circle>
+                      <text x="540" y="268" text-anchor="middle">危</text>
+                    </g>
+                    <g class="marker" data-marker="kochi">
+                      <circle cx="666" cy="320" r="18"></circle>
+                      <text x="666" y="326" text-anchor="middle">高</text>
+                    </g>
+                    <g class="marker" data-marker="aeon">
+                      <circle cx="632" cy="344" r="18"></circle>
+                      <text x="632" y="350" text-anchor="middle">購</text>
+                    </g>
+                    <g class="marker" data-marker="dogo">
+                      <circle cx="640" cy="340" r="18"></circle>
+                      <text x="640" y="346" text-anchor="middle">道</text>
+                    </g>
+                    <g class="marker" data-marker="matsuyama">
+                      <circle cx="650" cy="286" r="18"></circle>
+                      <text x="650" y="292" text-anchor="middle">松</text>
+                    </g>
+                  </svg>
+                </div>
+              </section>
+
+              <section class="map-focus">
+                <div class="focus-card">
+                  <div class="focus-row">
+                    <div class="focus-title">
+                      <span class="day-label" id="mapDayLabel">Day 1</span>
+                      <strong id="mapTitle">松山入境到岡山，重點在瀨戶內海景與倉敷街景</strong>
+                    </div>
+                    <p class="focus-summary" id="mapSummary">先用第一天建立節奏。海景是移動亮點，倉敷是第一個值得花時間拍照與輕量購物的場域。</p>
+                    <div class="mini-tags" id="mapTags"></div>
+                  </div>
+                </div>
+                <div class="focus-card">
+                  <h3>當日停靠重點</h3>
+                  <div class="quick-grid" id="mapStops"></div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">每日互動行程</h2>
+          <p class="panel-sub">針對你補強了自理餐、購物判斷與姐妹旅遊時的實戰提醒。</p>
+        </div>
+
+        <section class="day-card" id="day1" data-tags="scenery shopping food">
+          <div class="day-label">Day 1 ・ 2026/04/26 ・ 週日</div>
+          <div class="day-route">桃園 → 愛媛松山 → 瀨戶內島波海道 → 倉敷美觀地區 → 岡山</div>
+          <div class="tags" style="margin-top: 14px;">
+            <span class="tag">海景移動日</span>
+            <span class="tag">倉敷散策</span>
+            <span class="tag">岡山站晚餐自理</span>
+          </div>
+          <div class="day-section content-grid">
+            <section class="card">
+              <h3>今天的成功指標</h3>
+              <div class="steps">
+                <div class="step" data-step="1">島波海道重點是海景，不是資訊量。坐靠窗的人負責拍海，另一人可保留體力與整理購物清單。</div>
+                <div class="step" data-step="2">倉敷只做第一波精準購物，優先白桃點心、吉備糰子、帆布雜貨，不要重裝。</div>
+                <div class="step" data-step="3">晚上自理餐請以「近車站、排隊可接受、吃完可順手補便利商店」為原則。</div>
+              </div>
+            </section>
+            <section class="card">
+              <h3>餐食與住宿</h3>
+              <div class="meal-grid">
+                <div class="meal">
+                  <strong>早餐</strong>
+                  機上精緻簡餐
+                </div>
+                <div class="meal">
+                  <strong>午餐</strong>
+                  愛媛鄉土海鮮御膳
+                </div>
+                <div class="meal">
+                  <strong>晚餐</strong>
+                  自理，主攻岡山站周邊或百貨地下街
+                </div>
+                <div class="meal">
+                  <strong>住宿</strong>
+                  岡山 ANA Crowne Plaza Okayama by IHG
+                </div>
+              </div>
+            </section>
+            <section class="card">
+              <h3>岡山站自理晚餐攻略</h3>
+              <ul>
+                <li>首選類型：烏龍麵、親子丼、天婦羅丼、迴轉壽司、百貨地下街熟食拼盤。</li>
+                <li>若你們想吃得穩，建議先看車站直結商場與地下街，翻桌快、菜單清楚、時間風險低。</li>
+                <li>必吃方向：岡山白桃甜點、麝香葡萄點心、吉備糰子。晚餐後可把甜點當隔日車上零嘴。</li>
+                <li>若排隊太長，直接改走便利商店組合：炸物、飯糰、沙拉、優格、熱茶，效率常常更高。</li>
+              </ul>
+            </section>
+            <section class="card">
+              <h3>你和你姊的分工建議</h3>
+              <ul>
+                <li>一人負責找餐廳與看菜單，一人負責保留座位與順手買水、優格、隔日早餐備品。</li>
+                <li>若其中一人想逛伴手禮，另一人先買餐後集合，可減少彼此等候。</li>
+                <li>第一晚先確認兩人的購物偏好，例如藥妝主攻、零食主攻、紀念品主攻，後面幾天會省很多時間。</li>
+              </ul>
+            </section>
+          </div>
+        </section>
+
+        <section class="day-card" id="day2" data-tags="scenery shopping food">
+          <div class="day-label">Day 2 ・ 2026/04/27 ・ 週一</div>
+          <div class="day-route">岡山 → 紫藤公園 → 瀨戶大橋沿線 → 栗林公園 → 金刀比羅宮 → 琴平溫泉</div>
+          <div class="tags" style="margin-top: 14px;">
+            <span class="tag">庭園攝影</span>
+            <span class="tag">參道採買</span>
+            <span class="tag">香川名物</span>
+          </div>
+          <div class="day-section content-grid">
+            <section class="card">
+              <h3>優先順序</h3>
+              <div class="steps">
+                <div class="step" data-step="1">紫藤花況若好，照片價值很高，建議先拍特寫與人像。</div>
+                <div class="step" data-step="2">栗林公園看借景與庭園秩序，不必執著走完整圈。</div>
+                <div class="step" data-step="3">金刀比羅宮先走上去，回程再買，避免手上提袋影響體力。</div>
+              </div>
+            </section>
+            <section class="card">
+              <h3>要吃、要買</h3>
+              <ul>
+                <li>香川最值得帶的是讚岐烏龍麵乾麵包、和三盆糖、橄欖製品、御守。</li>
+                <li>若在表參道看到現做小點，可採共食策略，一份分兩人試味即可，避免太快吃飽。</li>
+                <li>晚上的溫泉飯店會席才是主餐，不建議白天吃太滿。</li>
+              </ul>
+            </section>
+          </div>
+        </section>
+
+        <section class="day-card" id="day3" data-tags="scenery food shopping">
+          <div class="day-label">Day 3 ・ 2026/04/28 ・ 週二</div>
+          <div class="day-route">香川 → 免稅店 → 讚岐滿濃公園 → 大步危峽遊覽船 → 草莓採果 → 高知</div>
+          <div class="tags" style="margin-top: 14px;">
+            <span class="tag">峽谷遊船</span>
+            <span class="tag">草莓吃到飽</span>
+            <span class="tag">高知前哨日</span>
+          </div>
+          <div class="day-section content-grid">
+            <section class="card">
+              <h3>今天怎麼玩最值</h3>
+              <div class="steps">
+                <div class="step" data-step="1">免稅店僅補缺，不做主戰場，因為高知 AEON 的自由度更高。</div>
+                <div class="step" data-step="2">遊覽船請先拍全景，再補岩壁細節與姐妹合照。</div>
+                <div class="step" data-step="3">草莓體驗建議先試幾排再集中挑甜度高的區塊，不要一開始就吃太快。</div>
+              </div>
+            </section>
+            <section class="card">
+              <h3>高知預熱清單</h3>
+              <ul>
+                <li>高知名物方向：鰹魚、柚子、文旦、柑橘、海洋系零食。</li>
+                <li>如果你們想分散預算，今天先買水果類與加工點心，明天再買藥妝與大件補貨。</li>
+                <li>草莓相關加工品若是常溫版本，可以作為回台分送的安全選項。</li>
+              </ul>
+            </section>
+          </div>
+        </section>
+
+        <section class="day-card" id="day4" data-tags="scenery shopping onsen food">
+          <div class="day-label">Day 4 ・ 2026/04/29 ・ 週三</div>
+          <div class="day-route">高知 → 桂濱公園 → 高知 AEON 購物中心 → 道後溫泉本館與溫泉街 → 少爺音樂鐘</div>
+          <div class="tags" style="margin-top: 14px;">
+            <span class="tag">高知主採買日</span>
+            <span class="tag">午餐自理</span>
+            <span class="tag">道後夜景</span>
+            <span class="tag">溫泉散策</span>
+          </div>
+          <div class="day-section content-grid">
+            <section class="card">
+              <h3>高知 AEON 午餐與購物優先順序</h3>
+              <div class="steps">
+                <div class="step" data-step="1">先決定吃什麼，再購物。空腹購物容易失焦，時間會被拖長。</div>
+                <div class="step" data-step="2">午餐建議直接走美食街或熟食區。若你們口味不同，分別購買後在同區集合最有效率。</div>
+                <div class="step" data-step="3">購物順序建議：藥妝與保健品 → 零食伴手禮 → 日用品補貨 → 可有可無的彩妝與雜貨。</div>
+              </div>
+            </section>
+            <section class="card">
+              <h3>高知 AEON 午餐自理攻略</h3>
+              <ul>
+                <li>必吃方向一：高知鰹魚風味餐、日式炸物定食、海鮮丼、烏龍麵。</li>
+                <li>必吃方向二：熟食區握壽司、炸雞、可樂餅、玉子燒，適合快速吃完再逛。</li>
+                <li>甜點可留意柚子系蛋糕、布丁、冰品，若想保守選擇，便利商店甜點也足夠穩。</li>
+                <li>若時間真的緊，最佳解是超市熟食加飲料，不必執著餐廳形式。</li>
+              </ul>
+            </section>
+            <section class="card">
+              <h3>高知 AEON 必買清單</h3>
+              <div class="brief-grid">
+                <div class="quick-card">
+                  <strong>藥妝與保健</strong>
+                  面膜、止痛藥、胃藥、眼藥水、貼布、防曬與護手霜可在這裡一次完成。
+                </div>
+                <div class="quick-card">
+                  <strong>零食伴手禮</strong>
+                  柚子糖、文旦系餅乾、鰹魚仙貝、海苔、洋芋片、日本限定巧克力。
+                </div>
+                <div class="quick-card">
+                  <strong>生活補貨</strong>
+                  絲襪、暖暖包、濕紙巾、旅行小包裝洗面乳與牙膏。
+                </div>
+                <div class="quick-card">
+                  <strong>高回報商品</strong>
+                  超市自有品牌零食常常比觀光店更划算，值得多看。
+                </div>
+              </div>
+            </section>
+            <section class="card">
+              <h3>道後溫泉街怎麼收尾最好</h3>
+              <ul>
+                <li>先拍道後溫泉本館，再看少爺音樂鐘整點，最後才逛商店街。</li>
+                <li>必買方向：今治毛巾、柑橘甜點、溫泉保養小物、坊っちゃん主題商品。</li>
+                <li>若你們想找姐妹感紀念品，今治小毛巾或色系相近的小物比大型商品更實用。</li>
+              </ul>
+            </section>
+          </div>
+          <div class="day-section" style="padding: 0 20px 20px;">
+            <div class="highlight-box">
+              <h3 style="margin: 0 0 8px;">你和你姊在 AEON 的最佳分工</h3>
+              <p class="small" style="margin: 0;">A. 一人負責藥妝清單與價格判斷，一人負責食品、零食與超市區。B. 約定 20 至 30 分鐘集合一次，不要各自逛到最後才找人。C. 若要退稅或結帳較久，由較快選完的人先去排隊，另一人補最後清單。</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="day-card" id="day5" data-tags="food">
+          <div class="day-label">Day 5 ・ 2026/04/30 ・ 週四</div>
+          <div class="day-route">愛媛 → 松山機場 → 桃園</div>
+          <div class="tags" style="margin-top: 14px;">
+            <span class="tag">返程日</span>
+            <span class="tag">行李整理</span>
+          </div>
+          <div class="day-section content-grid">
+            <section class="card">
+              <h3>返程日重點</h3>
+              <ul>
+                <li>前一晚先把藥妝、液體、餅乾、易碎品分開，早上只做最終檢查。</li>
+                <li>兩人互查護照、錢包、手機、行動電源與免稅品，避免有人漏拿。</li>
+                <li>若帶很多零食，先把要分送的與自己留用的分開，回台整理會更快。</li>
+              </ul>
+            </section>
+            <section class="card">
+              <h3>餐食安排</h3>
+              <div class="meal-grid">
+                <div class="meal">
+                  <strong>早餐</strong>
+                  飯店內享用
+                </div>
+                <div class="meal">
+                  <strong>午餐</strong>
+                  機上精緻簡餐
+                </div>
+                <div class="meal">
+                  <strong>晚餐</strong>
+                  溫暖的家
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+      </article>
+
+      <article class="panel" id="sisters">
+        <div class="panel-head">
+          <h2 class="panel-title">姐妹同行提醒與攻略</h2>
+          <p class="panel-sub">這段是特別針對你和你姊一起跟團時的實戰版提醒。</p>
+        </div>
+        <div class="panel-body">
+          <div class="overview-grid">
+            <section class="card">
+              <h3>1. 分工機制</h3>
+              <ul>
+                <li>一人偏「導購與比價」，一人偏「拍照與找位」，效率會明顯提高。</li>
+                <li>進購物點前先說好本次目標，例如藥妝、零食、紀念品哪個優先。</li>
+              </ul>
+            </section>
+            <section class="card">
+              <h3>2. 拍照默契</h3>
+              <ul>
+                <li>先拍景，再拍合照，最後拍個人照，最不容易拖到集合時間。</li>
+                <li>重要景點可先約定 2 至 3 個固定姿勢，現場不必臨時想。</li>
+              </ul>
+            </section>
+            <section class="card">
+              <h3>3. 體力控管</h3>
+              <ul>
+                <li>金刀比羅宮與道後溫泉街屬步行段落，水與小零食要隨身帶。</li>
+                <li>若其中一人想多逛，另一人可先回集合點附近休息，不必硬綁行程。</li>
+              </ul>
+            </section>
+            <section class="card">
+              <h3>4. 購物風險控管</h3>
+              <ul>
+                <li>共買類商品請先確認數量，避免重複買或都以為對方會買。</li>
+                <li>高價商品拍一下價標與品名，晚上回飯店再統一核對。</li>
+              </ul>
+            </section>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel" id="vercel">
+        <div class="panel-head">
+          <h2 class="panel-title">Vercel 發佈準備</h2>
+          <p class="panel-sub">本專案已調整為純靜態站，不需要建置步驟。上傳這個資料夾即可部署。</p>
+        </div>
+        <div class="panel-body">
+          <div class="content-grid">
+            <section class="card">
+              <h3>目前可直接部署的檔案</h3>
+              <ul>
+                <li><code>index.html</code>：正式入口頁。</li>
+                <li><code>vercel.json</code>：靜態輸出與快取設定。</li>
+                <li>其他 OCR 輔助檔不影響部署，但也不需要上線時用到。</li>
+              </ul>
+            </section>
+            <section class="card">
+              <h3>部署流程</h3>
+              <ol style="margin: 0; padding-left: 20px; color: var(--muted);">
+                <li>把這個資料夾推到 GitHub 或直接用 Vercel 匯入。</li>
+                <li>Framework Preset 選 <code>Other</code> 或讓 Vercel 自動偵測為靜態站。</li>
+                <li>Build Command 留空，Output 由根目錄直接提供。</li>
+                <li>部署後首頁即為 <code>index.html</code>。</li>
+              </ol>
+            </section>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <p class="footer">資料基礎來自你提供的團體行程說明書；補充內容為四國旅遊常見實務整理。花況、店家與商品供應請以現場公告為準。</p>
+  </main>
+
+  <script>
+    const filterButtons = document.querySelectorAll(".filter-btn");
+    const dayCards = document.querySelectorAll(".day-card");
+
+    filterButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        filterButtons.forEach((item) => item.classList.remove("is-active"));
+        button.classList.add("is-active");
+        const filter = button.dataset.filter;
+
+        dayCards.forEach((card) => {
+          const tags = (card.dataset.tags || "").split(" ");
+          const visible = filter === "all" || tags.includes(filter);
+          card.classList.toggle("is-hidden", !visible);
+        });
+      });
+    });
+
+    const mapData = {
+      day1: {
+        label: "Day 1",
+        title: "松山入境到岡山，先抓海景與倉敷街景",
+        summary: "第一天不用急著大量消費。島波海道負責看風景，倉敷負責拍照與輕量伴手禮，岡山站周邊處理晚餐最穩。",
+        tags: ["海景", "倉敷散策", "岡山站自理晚餐"],
+        activeMarkers: ["matsuyama", "kurashiki", "okayama"],
+        stops: [
+          { name: "愛媛松山", text: "入境點，建立旅遊節奏。" },
+          { name: "瀨戶內海沿線", text: "移動景觀價值高，靠窗者優先拍海。" },
+          { name: "倉敷美觀地區", text: "拍照與白桃伴手禮首站。" },
+          { name: "岡山站區", text: "晚餐自理，效率優先。" }
+        ]
+      },
+      day2: {
+        label: "Day 2",
+        title: "香川庭園與參道日，景觀與香川名物同步完成",
+        summary: "紫藤與栗林公園是視覺主軸，金刀比羅宮則是香川文化與參道購物主場。",
+        tags: ["庭園", "香川名物", "參道購物"],
+        activeMarkers: ["okayama", "ritsurin", "kotohira"],
+        stops: [
+          { name: "紫藤公園", text: "花況好時，拍照回報極高。" },
+          { name: "栗林公園", text: "借景與池泉庭園是主軸。" },
+          { name: "金刀比羅宮", text: "回程再買，節奏最好。" },
+          { name: "琴平溫泉", text: "晚上回飯店收體力。" }
+        ]
+      },
+      day3: {
+        label: "Day 3",
+        title: "自然景觀日，大步危與草莓體驗是主角",
+        summary: "滿濃公園可輕鬆走，大步危遊船與草莓採果才是高記憶點。免稅店僅補缺。",
+        tags: ["峽谷", "草莓", "高知前哨"],
+        activeMarkers: ["manno", "oboke", "kochi"],
+        stops: [
+          { name: "讚岐滿濃公園", text: "散步型景點，不用過度用力。" },
+          { name: "大步危", text: "今天最值錢的拍照點。" },
+          { name: "採果場", text: "體驗與共食樂趣大於購物。" },
+          { name: "高知", text: "為隔天採買做準備。" }
+        ]
+      },
+      day4: {
+        label: "Day 4",
+        title: "高知 AEON 主採買日，晚上收在道後溫泉",
+        summary: "高知 AEON 負責實用型購物與午餐，道後溫泉街則負責氛圍、夜景與紀念價值。",
+        tags: ["AEON", "午餐自理", "道後溫泉"],
+        activeMarkers: ["kochi", "aeon", "dogo"],
+        stops: [
+          { name: "桂濱", text: "海岸與坂本龍馬像拍到就達標。" },
+          { name: "高知 AEON", text: "藥妝、零食、日用品一次完成。" },
+          { name: "道後溫泉本館", text: "先拍外觀再逛街最順。" },
+          { name: "少爺音樂鐘", text: "整點是最值得等的瞬間。" }
+        ]
+      },
+      day5: {
+        label: "Day 5",
+        title: "收尾返程日，松山機場離境",
+        summary: "今天的任務只有一個：把前幾天的戰利品安全帶回台灣。",
+        tags: ["返程", "行李整理", "雙人互查"],
+        activeMarkers: ["dogo", "matsuyama"],
+        stops: [
+          { name: "道後或松山出發", text: "早上完成最後整裝。" },
+          { name: "松山機場", text: "護照、行動電源、免稅品再確認。" },
+          { name: "機上", text: "收尾休息即可。" }
+        ]
+      }
+    };
+
+    const mapButtons = document.querySelectorAll(".map-day-btn");
+    const routeLines = document.querySelectorAll(".route-line");
+    const markers = document.querySelectorAll(".marker");
+    const mapDayLabel = document.getElementById("mapDayLabel");
+    const mapTitle = document.getElementById("mapTitle");
+    const mapSummary = document.getElementById("mapSummary");
+    const mapTags = document.getElementById("mapTags");
+    const mapStops = document.getElementById("mapStops");
+
+    function renderMap(dayKey) {
+      const config = mapData[dayKey];
+      if (!config) return;
+
+      mapButtons.forEach((button) => {
+        button.classList.toggle("is-active", button.dataset.day === dayKey);
+      });
+
+      routeLines.forEach((line) => {
+        line.classList.toggle("is-active", line.dataset.route === dayKey);
+      });
+
+      markers.forEach((marker) => {
+        marker.classList.toggle("is-active", config.activeMarkers.includes(marker.dataset.marker));
+      });
+
+      mapDayLabel.textContent = config.label;
+      mapTitle.textContent = config.title;
+      mapSummary.textContent = config.summary;
+
+      mapTags.innerHTML = config.tags
+        .map((tag) => `<span class="mini-tag">${tag}</span>`)
+        .join("");
+
+      mapStops.innerHTML = config.stops
+        .map((stop) => `
+          <div class="quick-card">
+            <strong>${stop.name}</strong>
+            ${stop.text}
+          </div>
+        `)
+        .join("");
+    }
+
+    mapButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        renderMap(button.dataset.day);
+      });
+    });
+
+    renderMap("day1");
+  </script>
+</body>
+</html>

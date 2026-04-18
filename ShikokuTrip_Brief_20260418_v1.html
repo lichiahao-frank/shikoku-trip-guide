@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>日本四國跟團旅遊互動行程指南</title>
+  <style>
+    :root {
+      --bg: #f6f3ec;
+      --panel: rgba(255, 255, 255, 0.88);
+      --panel-strong: #fffdf9;
+      --ink: #1f2430;
+      --muted: #5f6778;
+      --line: rgba(31, 36, 48, 0.12);
+      --brand: #0f5a7a;
+      --brand-2: #d88c34;
+      --accent: #2b7a5e;
+      --shadow: 0 18px 40px rgba(31, 36, 48, 0.08);
+      --radius-lg: 24px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+      --max: 1180px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top right, rgba(216, 140, 52, 0.22), transparent 24%),
+        radial-gradient(circle at left 20%, rgba(15, 90, 122, 0.14), transparent 20%),
+        linear-gradient(180deg, #fbf8f1 0%, #f0ede5 100%);
+      line-height: 1.6;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .shell {
+      width: min(calc(100% - 24px), var(--max));
+      margin: 0 auto;
+      padding: 20px 0 56px;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(135deg, rgba(15, 90, 122, 0.95), rgba(22, 43, 70, 0.92)),
+        linear-gradient(90deg, rgba(216, 140, 52, 0.22), transparent);
+      color: #f9fbff;
+      border-radius: 32px;
+      padding: 28px 22px 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto -30px -60px auto;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.16), transparent 68%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      font-size: 13px;
+      letter-spacing: 0.04em;
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    .hero h1 {
+      margin-top: 16px;
+      font-size: clamp(30px, 6vw, 54px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 14px 0 0;
+      max-width: 860px;
+      color: rgba(249, 251, 255, 0.88);
+      font-size: clamp(15px, 2.8vw, 18px);
+    }
+
+    .stats {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .stat {
+      padding: 14px 14px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(8px);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.72);
+      font-weight: 600;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 6px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 10px;
+      z-index: 10;
+      margin: 16px 0 18px;
+      padding: 12px;
+      border-radius: 20px;
+      background: rgba(255, 253, 249, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(31, 36, 48, 0.08);
+      box-shadow: 0 10px 28px rgba(31, 36, 48, 0.08);
+    }
+
+    .toolbar-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .day-nav,
+    .filters {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .day-nav::-webkit-scrollbar,
+    .filters::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pill,
+    .filter-btn {
+      flex: 0 0 auto;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .pill:hover,
+    .filter-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .filter-btn.is-active {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+    }
+
+    .layout {
+      display: grid;
+      gap: 16px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid rgba(31, 36, 48, 0.08);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 22px 20px 10px;
+    }
+
+    .panel-title {
+      font-size: clamp(24px, 4vw, 32px);
+      font-weight: 800;
+    }
+
+    .panel-sub {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 14px;
+      padding: 0 20px 22px;
+    }
+
+    .overview-card {
+      padding: 18px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(247, 243, 234, 0.95));
+      border: 1px solid rgba(31, 36, 48, 0.08);
+    }
+
+    .overview-card h3 {
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+
+    .overview-card ul {
+      padding-left: 18px;
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .timeline {
+      display: grid;
+      gap: 16px;
+    }
+
+    .day-card {
+      position: relative;
+      padding: 22px 20px 20px;
+      border-top: 1px solid rgba(31, 36, 48, 0.06);
+    }
+
+    .day-card:first-child {
+      border-top: 0;
+    }
+
+    .day-card.is-hidden {
+      display: none;
+    }
+
+    .day-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .day-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(15, 90, 122, 0.08);
+      color: var(--brand);
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .route {
+      margin-top: 14px;
+      font-size: clamp(20px, 4vw, 30px);
+      font-weight: 800;
+      line-height: 1.35;
+      letter-spacing: -0.02em;
+    }
+
+    .tags {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(216, 140, 52, 0.12);
+      color: #855016;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .content-grid {
+      margin-top: 18px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .card {
+      padding: 18px;
+      border-radius: 22px;
+      background: var(--panel-strong);
+      border: 1px solid rgba(31, 36, 48, 0.08);
+    }
+
+    .card h3 {
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+
+    .card p,
+    .card li {
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .card ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .meal-grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .meal {
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(15, 90, 122, 0.05);
+      border: 1px solid rgba(15, 90, 122, 0.08);
+    }
+
+    .meal strong,
+    .hotel strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .hotel {
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(43, 122, 94, 0.08);
+      border: 1px solid rgba(43, 122, 94, 0.1);
+    }
+
+    .steps {
+      display: grid;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .step {
+      position: relative;
+      padding: 14px 14px 14px 44px;
+      border-radius: 16px;
+      background: rgba(31, 36, 48, 0.03);
+      border: 1px solid rgba(31, 36, 48, 0.06);
+    }
+
+    .step::before {
+      content: attr(data-step);
+      position: absolute;
+      left: 14px;
+      top: 13px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--brand);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    .mini-grid {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(31, 36, 48, 0.05);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    @media (min-width: 720px) {
+      .stats {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .overview-grid,
+      .content-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .meal-grid,
+      .mini-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 1080px) {
+      .content-grid {
+        grid-template-columns: 1.1fr 0.9fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <div class="eyebrow">2026 日本四國跟團行程 × 離線互動指南</div>
+      <h1>日本四國旅遊作戰版</h1>
+      <p>依你提供的團體行程說明書整理，並補上跟團最實用的資訊：每天去哪裡、現場該看什麼、有限停留時間內優先吃什麼、買什麼，以及哪些點值得快速拍照或補貨。</p>
+      <div class="stats">
+        <div class="stat">
+          <strong>旅行期間</strong>
+          <span>2026/04/26 至 2026/04/30</span>
+        </div>
+        <div class="stat">
+          <strong>主要路線</strong>
+          <span>松山進，松山出</span>
+        </div>
+        <div class="stat">
+          <strong>核心區域</strong>
+          <span>岡山、香川、高知、愛媛</span>
+        </div>
+        <div class="stat">
+          <strong>適用情境</strong>
+          <span>手機離線快速查詢</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="toolbar">
+      <div class="toolbar-grid">
+        <nav class="day-nav" aria-label="每日快速跳轉">
+          <a class="pill" href="#day1">Day 1</a>
+          <a class="pill" href="#day2">Day 2</a>
+          <a class="pill" href="#day3">Day 3</a>
+          <a class="pill" href="#day4">Day 4</a>
+          <a class="pill" href="#day5">Day 5</a>
+        </nav>
+        <div class="filters" aria-label="行程篩選">
+          <button class="filter-btn is-active" data-filter="all" type="button">全部</button>
+          <button class="filter-btn" data-filter="scenery" type="button">看風景</button>
+          <button class="filter-btn" data-filter="food" type="button">吃重點</button>
+          <button class="filter-btn" data-filter="shopping" type="button">買伴手禮</button>
+          <button class="filter-btn" data-filter="onsen" type="button">溫泉散策</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="layout">
+      <article class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">先看總策略</h2>
+          <p class="panel-sub">這趟是典型「景點密度高、停留時間有限」的跟團節奏。關鍵不是每站都看完，而是每站先抓到最高回報項目。</p>
+        </div>
+        <div class="overview-grid">
+          <section class="overview-card">
+            <h3>1. 跟團最佳化原則</h3>
+            <ul>
+              <li>下車前先看站點目標：拍景、吃點、購物三者只能優先一項時，先選最難補救的那一項。</li>
+              <li>若是歷史街區與溫泉街，先走主幹線到最遠端，再回程補買，避免回程時間不夠。</li>
+              <li>購物型站點以「常溫、輕量、好分送」為優先，避免第一天就買易碎或需冷藏品。</li>
+            </ul>
+          </section>
+          <section class="overview-card">
+            <h3>2. 必吃重點</h3>
+            <ul>
+              <li>愛媛：柑橘系甜點、鯛魚相關料理、道後布丁或和菓子。</li>
+              <li>香川：讚岐烏龍麵、和三盆甜點、骨付鳥相關零食。</li>
+              <li>高知：鰹魚、柚子系加工品、文旦或水果零嘴。</li>
+              <li>岡山：白桃與麝香葡萄系伴手禮、吉備糰子。</li>
+            </ul>
+          </section>
+          <section class="overview-card">
+            <h3>3. 必買重點</h3>
+            <ul>
+              <li>倉敷：帆布雜貨、陶器小物、和風手作配件。</li>
+              <li>金刀比羅宮表參道：御守、糖果、烏龍麵乾麵、香川在地小點。</li>
+              <li>高知 AEON：藥妝、零食、補貨型日用品，這裡是最適合集中採買的一站。</li>
+              <li>道後溫泉街：今治毛巾、溫泉系保養品、少爺音樂鐘周邊、坊っちゃん主題商品。</li>
+            </ul>
+          </section>
+          <section class="overview-card">
+            <h3>4. 你的拍照優先點</h3>
+            <ul>
+              <li>瀨戶內島波海道：車窗沿線海景，建議靠窗時提早待命。</li>
+              <li>栗林公園：紫雲山借景與日式庭園構圖。</li>
+              <li>大步危：遊覽船上拍峽谷岩壁，手機鏡頭要先擦乾淨。</li>
+              <li>桂濱與坂本龍馬像、道後溫泉本館外觀與音樂鐘整點。</li>
+            </ul>
+          </section>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">每日互動行程</h2>
+          <p class="panel-sub">點選上方篩選按鈕可只看特定主題。每一天都已補上「玩、吃、買」的實務判斷。</p>
+        </div>
+
+        <div class="timeline">
+          <section class="day-card" id="day1" data-tags="scenery shopping food">
+            <div class="day-top">
+              <div class="day-label">Day 1 ・ 2026/04/26 ・ 週日</div>
+              <div class="chip-list">
+                <span class="chip">愛媛松山入境</span>
+                <span class="chip">倉敷美觀地區</span>
+                <span class="chip">岡山住宿</span>
+              </div>
+            </div>
+            <div class="route">桃園國際機場 → 愛媛松山機場 → 瀨戶內島波海道 → 倉敷美觀地區 → 岡山</div>
+            <div class="tags">
+              <span class="tag">景觀移動日</span>
+              <span class="tag">街區散策</span>
+              <span class="tag">伴手禮首站</span>
+            </div>
+            <div class="content-grid">
+              <section class="card">
+                <h3>行程重點</h3>
+                <div class="steps">
+                  <div class="step" data-step="1">瀨戶內島波海道重點在車窗景觀。若座位靠海側，提早準備手機，不要等導遊提醒才拍。</div>
+                  <div class="step" data-step="2">倉敷美觀地區以白牆、柳樹、運河氛圍取勝，不是拼景點數量，而是享受江戶感街景。</div>
+                  <div class="step" data-step="3">第一天通常體力仍足，但時間零碎，建議專注在「拍照加輕量購物」，不建議大吃或重裝採買。</div>
+                </div>
+              </section>
+              <section class="card">
+                <h3>餐食與住宿</h3>
+                <div class="meal-grid">
+                  <div class="meal">
+                    <strong>早餐</strong>
+                    機上精緻簡餐
+                  </div>
+                  <div class="meal">
+                    <strong>午餐</strong>
+                    愛媛鄉土海鮮御膳，預算標示約 ¥3000
+                  </div>
+                  <div class="meal">
+                    <strong>晚餐</strong>
+                    自理，方便逛街搭配輕食最有效率
+                  </div>
+                  <div class="hotel">
+                    <strong>住宿</strong>
+                    岡山 ANA Crowne Plaza Okayama by IHG
+                  </div>
+                </div>
+              </section>
+              <section class="card">
+                <h3>要玩什麼</h3>
+                <ul>
+                  <li>倉敷運河沿線是最穩定的拍照點，建議抓橋邊視角與柳樹倒影。</li>
+                  <li>若團體給自由時間，先走主運河軸線，再決定是否切進小巷手作店。</li>
+                  <li>想補拍人像，傍晚柔光時白牆與深色木窗對比很好看。</li>
+                </ul>
+              </section>
+              <section class="card">
+                <h3>要吃、要買什麼</h3>
+                <ul>
+                  <li>倉敷可找吉備糰子、白桃系餅乾、帆布小包、手作陶器，這些體積友善。</li>
+                  <li>若看到岡山白桃或麝香葡萄甜點，優先買常溫版本，避免冷藏壓力。</li>
+                  <li>晚餐自理若在車站周邊，可優先找烏龍麵、丼飯或便利商店補給，控管節奏最穩。</li>
+                </ul>
+              </section>
+            </div>
+          </section>
+
+          <section class="day-card" id="day2" data-tags="scenery shopping food">
+            <div class="day-top">
+              <div class="day-label">Day 2 ・ 2026/04/27 ・ 週一</div>
+              <div class="chip-list">
+                <span class="chip">紫藤公園</span>
+                <span class="chip">栗林公園</span>
+                <span class="chip">金刀比羅宮</span>
+                <span class="chip">琴平溫泉</span>
+              </div>
+            </div>
+            <div class="route">岡山 → 紫藤公園 → 路經瀨戶大橋 → 栗林公園 → 金刀比羅宮 → 琴平溫泉</div>
+            <div class="tags">
+              <span class="tag">庭園日</span>
+              <span class="tag">神社參道</span>
+              <span class="tag">香川名物線</span>
+            </div>
+            <div class="content-grid">
+              <section class="card">
+                <h3>行程重點</h3>
+                <div class="steps">
+                  <div class="step" data-step="1">紫藤公園是季節限定亮點。若花況佳，這一站的價值很高，拍照優先順序應高於購物。</div>
+                  <div class="step" data-step="2">栗林公園不是衝景點，而是找借景。看到紫雲山與池面同框，就是高品質照片。</div>
+                  <div class="step" data-step="3">金刀比羅宮表參道商店很多，但上階梯前先判斷體力，回程再購物通常更有效率。</div>
+                </div>
+              </section>
+              <section class="card">
+                <h3>餐食與住宿</h3>
+                <div class="meal-grid">
+                  <div class="meal">
+                    <strong>早餐</strong>
+                    飯店內享用
+                  </div>
+                  <div class="meal">
+                    <strong>午餐</strong>
+                    甲羅螃蟹迷你會席，預算標示約 ¥3000
+                  </div>
+                  <div class="meal">
+                    <strong>晚餐</strong>
+                    飯店迎賓會席料理
+                  </div>
+                  <div class="hotel">
+                    <strong>住宿</strong>
+                    琴平溫泉 琴參閣 Kotohiraspa Kotosankaku
+                  </div>
+                </div>
+              </section>
+              <section class="card">
+                <h3>要玩什麼</h3>
+                <ul>
+                  <li>紫藤公園看重點是長廊垂花與色彩層次，拍特寫比拍全景更容易出片。</li>
+                  <li>栗林公園可留意飛來峰視角與池泉迴遊式庭園的彎橋構圖。</li>
+                  <li>金刀比羅宮最有記憶點的是石階、表參道熱鬧感與俯瞰讚岐平原視野。</li>
+                </ul>
+              </section>
+              <section class="card">
+                <h3>要吃、要買什麼</h3>
+                <ul>
+                  <li>香川最穩的是讚岐烏龍麵乾麵包、和三盆糖、橄欖系產品。</li>
+                  <li>金刀比羅宮表參道常見御守、糖果、烏龍麵伴手禮，可集中補貨。</li>
+                  <li>若體力有限，不要在參道每店都停，先鎖定 1 至 2 樣想買的主品項。</li>
+                </ul>
+              </section>
+            </div>
+          </section>
+
+          <section class="day-card" id="day3" data-tags="scenery food shopping">
+            <div class="day-top">
+              <div class="day-label">Day 3 ・ 2026/04/28 ・ 週二</div>
+              <div class="chip-list">
+                <span class="chip">讚岐滿濃公園</span>
+                <span class="chip">大步危遊覽船</span>
+                <span class="chip">草莓採果</span>
+                <span class="chip">高知住宿</span>
+              </div>
+            </div>
+            <div class="route">香川 → 免稅店 → 國營讚岐滿濃公園 → 大步危峽遊覽船 → 季節採果趣 → 高知</div>
+            <div class="tags">
+              <span class="tag">自然景觀</span>
+              <span class="tag">遊船</span>
+              <span class="tag">水果主題</span>
+            </div>
+            <div class="content-grid">
+              <section class="card">
+                <h3>行程重點</h3>
+                <div class="steps">
+                  <div class="step" data-step="1">免稅店不是這趟最有特色的購物點，採「補缺不主攻」策略即可。</div>
+                  <div class="step" data-step="2">大步危遊覽船是今天核心亮點，務必把手機電量保留給船上與峽谷拍攝。</div>
+                  <div class="step" data-step="3">草莓吃到飽屬於高回報體驗，但不要一開始吃太快，先挑香氣重、色澤深的果實。</div>
+                </div>
+              </section>
+              <section class="card">
+                <h3>餐食與住宿</h3>
+                <div class="meal-grid">
+                  <div class="meal">
+                    <strong>早餐</strong>
+                    飯店內享用
+                  </div>
+                  <div class="meal">
+                    <strong>午餐</strong>
+                    大步危香魚料理御膳，預算標示約 ¥3000
+                  </div>
+                  <div class="meal">
+                    <strong>晚餐</strong>
+                    飯店內迎賓會席料理
+                  </div>
+                  <div class="hotel">
+                    <strong>住宿</strong>
+                    土佐御苑日式旅館 Tosagyoen
+                  </div>
+                </div>
+              </section>
+              <section class="card">
+                <h3>要玩什麼</h3>
+                <ul>
+                  <li>滿濃公園可視為散步型景點，步調不用太趕，挑花景與開闊地形拍照即可。</li>
+                  <li>大步危船上建議以廣角拍峽谷整體，再補幾張岩壁紋理細節。</li>
+                  <li>採果場重點是體驗與新鮮度，適合邊吃邊拍，不必執著大量外帶。</li>
+                </ul>
+              </section>
+              <section class="card">
+                <h3>要吃、要買什麼</h3>
+                <ul>
+                  <li>高知可開始鎖定柚子製品、文旦系點心、鰹魚風味零食。</li>
+                  <li>若免稅店有常用保養品或藥品缺貨，可以少量補；否則把預算保留給高知與道後。</li>
+                  <li>草莓相關商品優先挑常溫加工品，如果醬、夾心餅、巧克力，比鮮果更適合團旅。</li>
+                </ul>
+              </section>
+            </div>
+          </section>
+
+          <section class="day-card" id="day4" data-tags="scenery shopping onsen food">
+            <div class="day-top">
+              <div class="day-label">Day 4 ・ 2026/04/29 ・ 週三</div>
+              <div class="chip-list">
+                <span class="chip">桂濱</span>
+                <span class="chip">坂本龍馬像</span>
+                <span class="chip">AEON 購物</span>
+                <span class="chip">道後溫泉</span>
+              </div>
+            </div>
+            <div class="route">高知 → 桂濱公園散策 → 高知 AEON 購物中心 → 宮崎駿《神隱少女》場景感散策 → 道後溫泉本館 → 少爺音樂鐘 → 道後溫泉</div>
+            <div class="tags">
+              <span class="tag">海岸景觀</span>
+              <span class="tag">集中採買日</span>
+              <span class="tag">溫泉街夜景</span>
+            </div>
+            <div class="content-grid">
+              <section class="card">
+                <h3>行程重點</h3>
+                <div class="steps">
+                  <div class="step" data-step="1">桂濱是高辨識度景點，海岸、松林、龍馬像三件事拍到就算達標。</div>
+                  <div class="step" data-step="2">AEON 是本團最適合大量採買的一站。藥妝、零食、日用品建議在此一次完成。</div>
+                  <div class="step" data-step="3">道後溫泉街的價值在氛圍，不要只停留在本館門口，整條街慢走才有感。</div>
+                </div>
+              </section>
+              <section class="card">
+                <h3>餐食與住宿</h3>
+                <div class="meal-grid">
+                  <div class="meal">
+                    <strong>早餐</strong>
+                    飯店內享用
+                  </div>
+                  <div class="meal">
+                    <strong>午餐</strong>
+                    自理，建議在 AEON 內有效率解決
+                  </div>
+                  <div class="meal">
+                    <strong>晚餐</strong>
+                    飯店內和洋總匯自助餐
+                  </div>
+                  <div class="hotel">
+                    <strong>住宿</strong>
+                    道後溫泉 茶玻瑠 Dogo Onsen CHAHARU
+                  </div>
+                </div>
+              </section>
+              <section class="card">
+                <h3>要玩什麼</h3>
+                <ul>
+                  <li>桂濱先拍坂本龍馬像，再走海邊，逆光時可改拍人物剪影與海線輪廓。</li>
+                  <li>道後溫泉本館外觀、少爺音樂鐘整點、商店街燈光，是晚上最值得保留體力的段落。</li>
+                  <li>若有足湯可體驗，建議安排在購物之後，讓整體節奏收得比較漂亮。</li>
+                </ul>
+              </section>
+              <section class="card">
+                <h3>要吃、要買什麼</h3>
+                <ul>
+                  <li>AEON 優先處理藥妝、零食、保健品與補貨品，因為選擇完整且價格好比較。</li>
+                  <li>道後溫泉街可找今治毛巾、柑橘系甜點、坊っちゃん主題點心、溫泉保養小物。</li>
+                  <li>若想帶有地方代表性的甜點，愛媛柑橘、道後布丁、和菓子會比大眾零食更有記憶點。</li>
+                </ul>
+              </section>
+            </div>
+          </section>
+
+          <section class="day-card" id="day5" data-tags="food">
+            <div class="day-top">
+              <div class="day-label">Day 5 ・ 2026/04/30 ・ 週四</div>
+              <div class="chip-list">
+                <span class="chip">返程日</span>
+                <span class="chip">松山機場</span>
+              </div>
+            </div>
+            <div class="route">愛媛 → 愛媛松山機場 → 桃園國際機場</div>
+            <div class="tags">
+              <span class="tag">收尾日</span>
+              <span class="tag">整理行李</span>
+            </div>
+            <div class="content-grid">
+              <section class="card">
+                <h3>行程重點</h3>
+                <ul>
+                  <li>早餐後先確認液體、藥妝、免稅品與易碎品位置，返程日最怕臨時重整。</li>
+                  <li>若前一晚尚未整理購物戰利品，務必在飯店內完成，不要把風險留到機場。</li>
+                  <li>機上餐後通常就進入收尾節奏，這一天不安排額外期待值即可。</li>
+                </ul>
+              </section>
+              <section class="card">
+                <h3>餐食安排</h3>
+                <div class="meal-grid">
+                  <div class="meal">
+                    <strong>早餐</strong>
+                    飯店內享用
+                  </div>
+                  <div class="meal">
+                    <strong>午餐</strong>
+                    機上精緻簡餐
+                  </div>
+                  <div class="meal">
+                    <strong>晚餐</strong>
+                    溫暖的家
+                  </div>
+                </div>
+              </section>
+            </div>
+          </section>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">區域攻略清單</h2>
+          <p class="panel-sub">如果你只想快速知道某一區最值得投入什麼，直接看這裡。</p>
+        </div>
+        <div class="overview-grid">
+          <section class="overview-card">
+            <h3>岡山 / 倉敷</h3>
+            <ul>
+              <li>主軸：街景、白牆、柳樹、和風雜貨。</li>
+              <li>必買：吉備糰子、白桃系甜點、帆布袋。</li>
+              <li>策略：少量精買，不要第一天就把行李塞滿。</li>
+            </ul>
+          </section>
+          <section class="overview-card">
+            <h3>香川 / 琴平</h3>
+            <ul>
+              <li>主軸：庭園、參道、讚岐文化。</li>
+              <li>必買：讚岐烏龍麵、和三盆、御守。</li>
+              <li>策略：上階梯前先保留體力，回程再買。</li>
+            </ul>
+          </section>
+          <section class="overview-card">
+            <h3>高知</h3>
+            <ul>
+              <li>主軸：峽谷自然景、海岸線、坂本龍馬。</li>
+              <li>必吃：鰹魚、柚子、文旦系點心。</li>
+              <li>策略：AEON 集中補貨，地方特色商品另留給溫泉街。</li>
+            </ul>
+          </section>
+          <section class="overview-card">
+            <h3>愛媛 / 道後</h3>
+            <ul>
+              <li>主軸：溫泉街氛圍、音樂鐘、本館外觀。</li>
+              <li>必買：今治毛巾、柑橘甜點、溫泉小物。</li>
+              <li>策略：晚上散策最有味道，先拍再逛再買。</li>
+            </ul>
+          </section>
+        </div>
+      </article>
+    </section>
+
+    <p class="footer-note">資料基礎來自你提供的團體行程說明書；補充內容以四國常見旅遊動線、在地名物與跟團實務判斷整理。若現場營業時間、花況或商品供應變動，請以當地公告為準。</p>
+  </main>
+
+  <script>
+    const buttons = document.querySelectorAll(".filter-btn");
+    const cards = document.querySelectorAll(".day-card");
+
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        buttons.forEach((item) => item.classList.remove("is-active"));
+        button.classList.add("is-active");
+        const filter = button.dataset.filter;
+
+        cards.forEach((card) => {
+          const tags = (card.dataset.tags || "").split(" ");
+          const visible = filter === "all" || tags.includes(filter);
+          card.classList.toggle("is-hidden", !visible);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
